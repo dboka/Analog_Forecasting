@@ -135,13 +135,12 @@ class Store:
     def status(self):
         with self.lock:
             today = datetime.now(RIGA).date()
-            review_year = today.year if today.month >= 10 else today.year - 1
             return {"station": "Rīga LU", "stationId": "RIGASLU", "element": "HTDRY",
                     "parameter": "Stundas vidējā gaisa temperatūra",
                     "catalogStations": len(self.station_names), "loadedStations": self.loaded_stations,
                     "completeDays": len(self.days), "completePairs": len(self.pairs),
                     "today": today.isoformat(),
-                    "reviewMonth": "2026-11" if today >= date(2026, 11, 1) else f"{review_year}-10",
+                    "reviewMonth": min(max(today.strftime("%Y-%m"), "2026-10"), "2026-12"),
                     "liveError": self.live_error,
                     "precipitation": {"element": "HPRAB", "unit": "mm", "hours": len(self.precip),
                                       "completeDays": len(self.precip_days),

@@ -60,11 +60,11 @@ def build(today=None):
     days, pairs = build_day_index({RIGA_STATION_ID: riga})
     precip_days, precip_pairs = build_day_index({RIGA_STATION_ID: precip})
     names = {RIGA_STATION_ID: "Rīga LU"}
-    review_month = "2026-11" if today >= date(2026, 11, 1) else "2026-10"
+    review_month = min(max(today.strftime("%Y-%m"), "2026-10"), "2026-12")
 
     # Prepare all calculations before replacing the published snapshot.
     months = {f"2026-{month:02d}": make_month_overview(
-        riga, 2026, month, today, days, pairs, names) for month in (10, 11)}
+        riga, 2026, month, today, days, pairs, names) for month in (10, 11, 12)}
     forecast_days = {date.fromisoformat(item["date"])
                      for overview in months.values() for item in overview["days"]
                      if item["status"] not in {"future", "unavailable"}}

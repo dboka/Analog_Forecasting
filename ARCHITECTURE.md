@@ -1,6 +1,6 @@
 # Weather Scanner arhitektūra un pašreizējais stāvoklis
 
-Atjaunots: 2026-11-20. Rīks ir **Rīgas LU 24h → 24h analogu pilots** ar atsevišķiem `HTDRY` temperatūras un `HPRAB` nokrišņu režīmiem. Temperatūras prognozes metode un tās grafiks ir saglabāti nemainīti. Abos režīmos ir atsevišķa “Oktobra analogi” sadaļa. Mērķa stacija, faktiskie mērījumi un visi vēsturiskie analogi vienmēr ir `RIGASLU`.
+Atjaunots: 2026-12-17. Rīks ir **Rīgas LU 24h → 24h analogu pilots** ar atsevišķiem `HTDRY` temperatūras un `HPRAB` nokrišņu režīmiem. Temperatūras prognozes metode un tās grafiks ir saglabāti nemainīti. Abos režīmos ir atsevišķa “Oktobra analogi” sadaļa. Mērķa stacija, faktiskie mērījumi un visi vēsturiskie analogi vienmēr ir `RIGASLU`.
 
 ## Lokālā darbība
 
@@ -8,7 +8,7 @@ Atjaunots: 2026-11-20. Rīks ir **Rīgas LU 24h → 24h analogu pilots** ar atse
 
 ## Publiskā statiskā versija
 
-`build_static_site.py` no lokālajiem QC kešiem izveido `site/` ar frontend failiem un atsevišķiem JSON katrai pieejamai 2026. gada oktobra un novembra prognozes dienai, abu mēnešu arhīviem un oktobra analogu metodēm. `public/api-client.js` lokāli izmanto Python API, bet GitHub Pages vidē pieprasījumus piesaista statiskajiem JSON. `site/` satur tikai lietotnē attēlotos atvasinātos datus, ne Oracle piekļuves datus vai neapstrādātos kešus. `.github/workflows/pages.yml` izvieto `site/` pēc push uz `main`; CLIDATA sinhronizācija, testi un kopijas pārbūve notiek lokāli pirms commit. Publiskā lapa rāda kopijas izveides laiku.
+`build_static_site.py` no lokālajiem QC kešiem izveido `site/` ar frontend failiem un atsevišķiem JSON katrai pieejamai 2026. gada oktobra, novembra un decembra prognozes dienai, šo mēnešu arhīviem un oktobra analogu metodēm. `public/api-client.js` lokāli izmanto Python API, bet GitHub Pages vidē pieprasījumus piesaista statiskajiem JSON. `site/` satur tikai lietotnē attēlotos atvasinātos datus, ne Oracle piekļuves datus vai neapstrādātos kešus. `.github/workflows/pages.yml` izvieto `site/` pēc push uz `main`; CLIDATA sinhronizācija, testi un kopijas pārbūve notiek lokāli pirms commit. Publiskā lapa rāda kopijas izveides laiku.
 
 ## Dati un kvalitātes kontrole
 
@@ -36,7 +36,7 @@ Izvēlētās prognozes dienas faktiskie mērījumi **nekad** nepiedalās kandid�
 
 `GET /api/forecast` atdod šodienas rezultātu; `GET /api/forecast?date=YYYY-MM-DD` rekonstruē izvēlēto pagājušo dienu, izmantojot **iepriekšējo** pilno dienu kā ievadi. 1. oktobra ievade ir 30. septembris. Atbilde satur `input` un `forecast` kā 24 [UTC milisekundes, °C] punktus, `lower`/`upper` diapazonu, `matches` ar datumu, staciju, vērtējumu, ievades RMSE, nobīdi un 24h turpinājumu, kā arī `actual` un, ja iespējams, `observedDayMatch`. Nākotnes datumi un neatbalstīti parametri dod HTTP 400. `GET /api/status` atdod vietējo šodienas datumu un aktuālo `reviewMonth`.
 
-`GET /api/month?month=YYYY-MM` atdod visas mēneša kalendāra dienas ar iepriekšējās ievades datumu, statusu (`complete`, `partial`, `unobserved`, `unavailable`, `future`), pieejamo faktisko stundu skaitu un dienas MAE/RMSE, ja ir faktiski mērījumi. Mēneša kopējais MAE/RMSE ir aprēķināts tikai no **pilnām 24h novērotām dienām**, sverot katru stundu vienādi. Serveris šos aprēķinus kešo līdz nākamajai veiksmīgajai CLIDATA atjaunināšanai vai vietējās dienas maiņai. Lapas dienu arhīvā var pārslēgt 2026. gada oktobri un novembri; no 2026. gada 1. novembra `GET /api/status` kā noklusēto `reviewMonth` atdod `2026-11`. Tas nelasa citu staciju kešus. Serveris klausās tikai `127.0.0.1:8777`.
+`GET /api/month?month=YYYY-MM` atdod visas mēneša kalendāra dienas ar iepriekšējās ievades datumu, statusu (`complete`, `partial`, `unobserved`, `unavailable`, `future`), pieejamo faktisko stundu skaitu un dienas MAE/RMSE, ja ir faktiski mērījumi. Mēneša kopējais MAE/RMSE ir aprēķināts tikai no **pilnām 24h novērotām dienām**, sverot katru stundu vienādi. Serveris šos aprēķinus kešo līdz nākamajai veiksmīgajai CLIDATA atjaunināšanai vai vietējās dienas maiņai. Lapas dienu arhīvā var pārslēgt 2026. gada oktobri, novembri un decembri; `GET /api/status` kā noklusēto `reviewMonth` atdod pašreizējo mēnesi šajā posmā (ne vēlāk par `2026-12`). Tas nelasa citu staciju kešus. Serveris klausās tikai `127.0.0.1:8777`.
 
 Šī ir **retrospektīva rekonstrukcija**, ne saglabātas vēsturiskas prognozes nolasīšana. Kandidāta ievades datums vienmēr ir vismaz astoņas dienas pirms izvēlētās ievades dienas; vēlāko novērojumu klātbūtne pašreizējā kešā atlasi nemaina. Taču arhīva vēlākas labošanas nevar atgriezt tādā stāvoklī, kāds tas bija konkrētajā vēsturiskajā dienā.
 
